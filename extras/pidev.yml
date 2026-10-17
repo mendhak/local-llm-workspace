@@ -23,6 +23,7 @@ services:
         # Create settings.json file
         RUN cat <<EOF > /home/ubuntu/.pi/agent/settings.json
           {
+          "tuiMode": "regular",
           "llamaSettings": {
             "servers": [
               {
