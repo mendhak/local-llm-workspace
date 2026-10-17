@@ -41,15 +41,11 @@ I've deliberately chosen this way so that the pi.dev interaction is assistive, a
 To launch pi from anywhere, I add a function in my `~/.bashrc` that starts the pi.dev docker container from whichever project directory I'm in. It passes the current project directory as the workspace. 
 
 ```
-pi() {
-  export PIDEV_DIR="/home/mendhak/Projects/local-llm-workspace"
-  export PROJECT_DIR="$(pwd)"
-  docker compose -f "${PIDEV_DIR}/extras/pidev.yml" up -d pidev
-  if [ $# -eq 0 ]; then
-    docker exec -it pidev pi
-  else
-    docker exec -it pidev pi --no-session --system-prompt "You are an inline, linux terminal based, adhoc question answerer. Always keep responses short." --thinking off --model lightweight_qwen_9b -p "$*"
-  fi
+pi () {
+    export PIDEV_DIR="/home/mendhak/Projects/local-llm-workspace"
+    export PROJECT_DIR="$(pwd)"
+    docker compose -f "${PIDEV_DIR}/extras/pidev.yml" up -d pidev
+    docker exec -it pidev pi "$@"
 }
 
 # or, without compose, just a throwaway session:
@@ -62,7 +58,35 @@ docker run -it --rm --network host -v "${PWD}:/workspace" -w /workspace local/pi
 I can then just run `pi` in any directory. It will start the container, connect to the llama server, and let me use pi.dev in that directory. You can also pass arguments to pi directly:
 
 * `pi` - starts pi interactively
-* `pi What is the capital of Zambia` - starts pi with your prompt passed via `-p`
+* `pi -h` - shows the help message for pi
+
+To use `?` as an adhoc inline helper, I use this bashrc function
+
+```bash
+? () {
+    export PIDEV_DIR="/home/mendhak/Projects/local-llm-workspace"
+    docker compose -f "${PIDEV_DIR}/extras/pidev.yml" up -d pidev
+
+    IS_LOADED=$(docker exec pidev curl -s "http://127.0.0.1:9931/v1/models" | jq -r '.data[] | select(.id=="lightweight_qwen_9b") | .status.value')
+
+    if [ "$IS_LOADED" != "loaded" ]; then
+        docker exec pidev curl -s -X POST "http://127.0.0.1:9931/models/load" \
+          -H "Content-Type: application/json" \
+          -d '{"model": "lightweight_qwen_9b"}' > /dev/null
+    fi
+
+    docker exec pidev pi --no-session \
+      --system-prompt "You are an inline, linux terminal based, adhoc question answering assistant. Always keep responses short." \
+      --thinking off \
+      --model lightweight_qwen_9b \
+      --print "$*"
+}
+```
+It is a bit more involved because I have to ensure the model is loaded before using it. 
+
+I just call it like: 
+
+`? What is the capital of Zambia`  - it simply loads a lightweight model, prints the answer, and exits. 
 
 The image is built with these extensions:
 
