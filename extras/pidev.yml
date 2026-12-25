@@ -38,6 +38,7 @@ services:
             "serverTimeout": 1000
           },
           "theme": "dark",
+          "defaultThinkingLevel": "high",
           "packages": [
             "npm:pi-llama-cpp", "npm:pi-safeguard", "npm:@benvargas/pi-exa-mcp", "npm:@juicesharp/rpiv-ask-user-question"
           ]

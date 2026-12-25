@@ -4,7 +4,7 @@
       "command": "/bin/sh",
       "args": [
         "-c",
-        "if ! command -v uvx >/dev/null 2>&1; then curl -LsSf https://astral.sh/uv/install.sh | sh; fi && /root/.local/bin/uvx duckduckgo-mcp-server"
+        "if ! command -v uvx >/dev/null 2>&1; then curl -LsSf https://astral.sh/uv/install.sh | sh; fi && /root/.local/bin/uvx --with 'duckduckgo-mcp-server[browser]' duckduckgo-mcp-server --fetch-backend curl"
       ]
     },
     "fetch": {
@@ -12,6 +12,13 @@
       "args": [
         "-c",
         "if ! command -v uvx >/dev/null 2>&1; then curl -LsSf https://astral.sh/uv/install.sh | sh; fi && /root/.local/bin/uvx mcp-server-fetch"
+      ]
+    },
+     "exa": {
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "if ! command -v uvx >/dev/null 2>&1; then curl -LsSf https://astral.sh/uv/install.sh | sh; fi && /root/.local/bin/uvx fastmcp-remote https://mcp.exa.ai/mcp"
       ]
     }
   }
