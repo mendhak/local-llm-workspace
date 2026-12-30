@@ -1,4 +1,4 @@
-This project provides a local, self-contained environment for running LLMs with chat or coding capabilities. It uses llama-server and pi.dev in a docker container, and provides a preset configuration file to load the various models. 
+This project provides a local, self-contained environment for running LLMs with chat or coding capabilities. It uses llama-server, Basalt, and pi.dev in a docker container, and provides a preset configuration file to load the various models. 
 
 Some aspects of the project are specific to my hardware, but the general approach should be transferable to other systems.  
 
@@ -6,7 +6,7 @@ Some aspects of the project are specific to my hardware, but the general approac
 
 I want to run LLMs locally for privacy, cost, and dependency reasons. While it won't achieve the same performance as cloud hosted models, it can be good enough for simple tasks like chat and coding. 
 
-I also want to be able to run local models safely without compromising the security of my host system. This is achieved by running llama and pi.dev in isolated docker containers, and sharing only necessary files and ports.
+I also want to be able to run local models safely without compromising the security of my host system. This is achieved by running llama, Basalt, and pi.dev in isolated docker containers, and sharing only necessary files and ports.
 
 The models chosen are aimed at running on my 16 GB VRAM system.
 
@@ -19,17 +19,17 @@ These are various models I downloaded and tried and found useful.
 * Qwen 27B
 * Gemma 4 26B
 
-Each model download link is in the [configs/models.ini](configs/models.ini) file.
+Each model download link/command is in the [configs/models.ini](configs/models.ini) file for llama and [configs/basalt_config.json](configs/basalt_config.json) for Basalt.```
 
 ## How it works
 
-Start the server with `docker compose up`, then open the web interface at http://localhost:9931 or use pi.dev to connect to it. 
+Start the server with `docker compose up`, then open the web interface at http://localhost:9931 for llama, http://localhost:9932 for Basalt, or use pi.dev to connect to it. 
 
 The `docker-compose.yml` uses the latest official llama.cpp docker image, and runs llama-server in router mode - it just listens but doesn't load any model on startup.
 
 The model to use can be selected from the web interface model selector or pi.dev's model selector.
 
-The models are loaded from [configs/models.ini](configs/models.ini), each section has  arguments used to load that model optimally.
+The models are loaded from [configs/models.ini](configs/models.ini) for llama, each section has  arguments used to load that model optimally. For Basalt, the models are configured in [configs/basalt_config.json](configs/basalt_config.json).
 
 
 # Pi.dev
