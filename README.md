@@ -1,4 +1,4 @@
-This project provides a local, self-contained environment for running LLMs with chat or coding capabilities. It uses llama-server, Basalt, and pi.dev in a docker container, and provides a preset configuration file to load the various models. 
+This project provides a local, self-contained environment for running LLMs with chat or coding capabilities. It uses llama-server, Basalt, and pi.dev in docker containers, and provides preset configuration files to load the various models. 
 
 Some aspects of the project are specific to my hardware, but the general approach should be transferable to other systems.  
 
@@ -10,27 +10,47 @@ I also want to be able to run local models safely without compromising the secur
 
 The models chosen are aimed at running on my 16 GB VRAM system.
 
-# Model download
+# How it works
 
-These are various models I downloaded and tried and found useful.
+Start the server with `docker compose up`, then open the web interface at http://localhost:9931 for llama, http://localhost:9932 for Basalt, or use pi.dev to connect to it. 
+
+Both llama-server and Basalt start without loading any models. They only load a model when a message is sent, or when one is explicitly requested. 
+
+To request a model in pi.dev, use the `/models` command for llama-server, or the `/basalt` command for Basalt. The web interfaces have model selectors too.
+
+
+# Models
+
+Each engine keeps its model list, load settings and download links in a single config file.
+
+## llama-server (.GGUF files)
+
+Llama.cpp is a general purpose inference engine, it runs .gguf files and also serves a web UI. These are the models I downloaded and tried and found useful:
 
 * Qwen 35B 
 * Qwen Coder Next
 * Qwen 27B
 * Gemma 4 26B
 
-Each model download link/command is in the [configs/models.ini](configs/models.ini) file for llama and [configs/basalt_config.json](configs/basalt_config.json) for Basalt.```
+They are loaded from [configs/models.ini](configs/models.ini). Each section holds the arguments used to load that model optimally, along with its download link.
 
-## How it works
+## Basalt (.basalt packs)
 
-Start the server with `docker compose up`, then open the web interface at http://localhost:9931 for llama, http://localhost:9932 for Basalt, or use pi.dev to connect to it. 
+Basalt is an inference engine, tuned for NVIDIA Blackwell GPUs. It runs `.basalt` packs instead of GGUFs.
 
-The `docker-compose.yml` uses the latest official llama.cpp docker image, and runs llama-server in router mode - it just listens but doesn't load any model on startup.
+These are the packs I run:
 
-The model to use can be selected from the web interface model selector or pi.dev's model selector.
+* Qwen4-35B-A3B (NVFP4)
+* Gemma-4-26B-A4B (NVFP4-F8)
+* Muse Glimmer 1.5 30B (STQ 3.00bpw)
 
-The models are loaded from [configs/models.ini](configs/models.ini) for llama, each section has  arguments used to load that model optimally. For Basalt, the models are configured in [configs/basalt_config.json](configs/basalt_config.json).
+They are configured in [configs/basalt_config.json](configs/basalt_config.json), which also carries each pack's download command, for example:
 
+```sh
+uv tool run --from huggingface-hub hf download jesdga/Qwen4-35B-A3B-Basalt \
+  Qwen4-35B-A3B-NVFP4.basalt \
+  --local-dir /mnt/Extra/Models
+```
 
 # Pi.dev
 
@@ -38,9 +58,9 @@ Pi.dev is an agent harness that runs in the terminal. I want to let it use the l
 
 I've deliberately chosen this way so that the pi.dev interaction is assistive, and only operates on a single repo at a time. It also has no access to git, so that the act of reviewing code changes is deliberate part of the workflow.
 
-The pidev service lives in the main [docker-compose.yml](docker-compose.yml) behind `profiles: ["pidev"]`, so `docker compose up` only starts the servers. Pi itself is launched per-project with `docker compose run --rm`, which creates a throwaway container with the current directory mounted as the workspace and removes it on exit.
+Pi is launched per-project with `docker compose run --rm`, which creates a throwaway container with the current directory mounted as the workspace and removes it on exit.
 
-To launch pi from anywhere, I add a function in my `~/.bashrc`:
+To launch pi from anywhere, I add a function in `~/.bashrc`:
 
 ```
 pi () {
@@ -53,6 +73,7 @@ I can then just run `pi` in any directory. It will start a container, connect to
 
 * `pi` - starts pi interactively
 * `pi -h` - shows the help message for pi
+* `pi -r` - pick a session to resume
 
 To use `?` as an adhoc inline helper, I use this bashrc function
 
@@ -88,6 +109,20 @@ The image is built with these extensions:
 * pi-exa-mcp - allows web search
 * juicesharp/rpiv-ask-user-question - interactively ask user questions
 
+## Pasting images
+
+To allow pasting, the pi.dev image has `xclip` installed, along with these docker compose modifications
+
+```
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+     volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ~/.Xauthority:/home/ubuntu/.Xauthority:ro
+```
+
+To paste an image, copy to clipboard, then in pi.dev, just Ctrl+V. It will show a file path like `/tmp/pi-clipboard-xxx.png`. As long as the loaded model has vision capabilities, you can tell it to read the image. 
+
 ## Updating pi.dev
 
 When it's necessary to rebuild pi.dev (e.g. a new pi version or extension), use
@@ -102,11 +137,11 @@ If you do need to wipe away all the pi.dev data:
 docker volume rm local-llm-workspace_pidev-data
 ```
 
-# Other notes
+# Extras
 
-## MCP
+## MCP (llama-server)
 
-The Web UI has been configured to include two additional MCP servers, one for DuckDuckGo search and one for fetching URLs. They can be seen under `+` → `Tools`. 
+The llama-server web UI has been configured to include two additional MCP servers, one for DuckDuckGo search and one for fetching URLs. They can be seen under `+` → `Tools`. 
 
 Adding more is easy, follow the pattern in [configs/mcp_config.json](configs/mcp_config.json). 
 
@@ -120,17 +155,3 @@ uv run helper_gguf_layers_by_size_moe.py /mnt/Extra/Models/some-moe-model.gguf
 ```
 
 They print the block sizes (heaviest first, MTP blocks excluded) and a ready-to-paste `override-tensor = blk.(...).ffn_.*=CPU` line. Keep removing blocks from the right until you hit out of memory, then go back one.
-
-## Support for pasting images
-
-To allow pasting, the pi.dev image has `xclip` installed, along with these docker compose modifications
-
-```
-    environment:
-      - DISPLAY=${DISPLAY:-:0}
-     volumes:
-      - /tmp/.X11-unix:/tmp/.X11-unix:ro
-      - ~/.Xauthority:/home/ubuntu/.Xauthority:ro
-```
-
-To paste an image, copy to clipboard, then in pi.dev, just Ctrl+V. It will show a file path like `/tmp/pi-clipboard-xxx.png`. As long as the loaded model has vision capabilities, you can tell it to read the image. 
