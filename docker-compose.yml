@@ -13,7 +13,7 @@ services:
       - "9931:9931"
     volumes:
       - /mnt/Extra/Models:/models
-      - ${PWD}/configs/:/configs
+      - ${PIDEV_DIR:-$PWD}/configs/:/configs
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:9931/health"]
       interval: 10s
@@ -43,7 +43,7 @@ services:
               capabilities: [gpu]
     volumes:
       - /mnt/Extra/Models:/models:ro
-      - ${PWD}/configs/basalt_config.json:/data/basalt_config.json
+      - ${PIDEV_DIR:-$PWD}/configs/basalt_config.json:/data/basalt_config.json
 
   # By setting profiles, this service won't start with docker compose up. 
   pidev:
@@ -63,8 +63,8 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
       - ~/.Xauthority:/home/ubuntu/.Xauthority:ro
       - ${PROJECT_DIR:-$PWD}:/workspace
-      - ${PWD}/configs/pidev_settings.json:/home/ubuntu/.pi/agent/settings.json
-      - ${PWD}/configs/basalt_pi.json:/home/ubuntu/.pi/agent/basalt.json:ro
+      - ${PIDEV_DIR:-$PWD}/configs/pidev_settings.json:/home/ubuntu/.pi/agent/settings.json
+      - ${PIDEV_DIR:-$PWD}/configs/basalt_pi.json:/home/ubuntu/.pi/agent/basalt.json:ro
       - pidev-data:/home/ubuntu/.pi
     working_dir: /workspace
 
