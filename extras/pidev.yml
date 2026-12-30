@@ -29,7 +29,12 @@ services:
               {
                 "url": "http://127.0.0.1:9931",
                 "id": "local",
-                "name": "Local Server"
+                "name": "llama.cpp"
+              },
+              {
+                "url": "http://127.0.0.1:9932",
+                "id": "basalt",
+                "name": "Basalt"
               }
             ],
             "reactToModelSelect": true,

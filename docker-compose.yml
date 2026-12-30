@@ -1,6 +1,7 @@
 services:
   llama-server:
     image: ghcr.io/ggml-org/llama.cpp:server-cuda13
+    container_name: llama
     deploy:
       resources:
         reservations:
@@ -28,3 +29,20 @@ services:
       --port 9931
       --mcp-servers-config /configs/mcp_config.json
       --allow-unauthenticated-tools 
+
+  basalt:
+    image: local/basalt:latest
+    container_name: basalt
+    network_mode: host
+    ports:
+      - "9932:9932"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - /mnt/Extra/Models:/models:ro
+      - ${PWD}/configs/basalt_config.json:/data/basalt_config.json
