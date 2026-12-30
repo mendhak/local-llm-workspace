@@ -20,7 +20,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
-    network_mode: host
     command:
       --models-preset /configs/models.ini
       --models-max 1 
@@ -33,7 +32,6 @@ services:
   basalt:
     image: local/basalt:latest
     container_name: basalt
-    network_mode: host
     ports:
       - "9932:9932"
     deploy:
@@ -46,3 +44,28 @@ services:
     volumes:
       - /mnt/Extra/Models:/models:ro
       - ${PWD}/configs/basalt_config.json:/data/basalt_config.json
+
+  # By setting profiles, this service won't start with docker compose up. 
+  pidev:
+    profiles: ["pidev"]
+    image: local/pidev
+    build:
+      context: .
+      dockerfile: Dockerfile.pi
+    stdin_open: true
+    tty: true
+    restart: no
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - TERM=xterm-256color
+      - COLORTERM=truecolor
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ~/.Xauthority:/home/ubuntu/.Xauthority:ro
+      - ${PROJECT_DIR:-$PWD}:/workspace
+      - ${PWD}/configs/pidev_settings.json:/home/ubuntu/.pi/agent/settings.json
+      - pidev-data:/home/ubuntu/.pi
+    working_dir: /workspace
+
+volumes:
+  pidev-data:

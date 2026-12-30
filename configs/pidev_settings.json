@@ -1,0 +1,33 @@
+{
+  "tuiMode": "regular",
+  "llamaSettings": {
+    "servers": [
+      {
+        "url": "http://llama-server:9931",
+        "id": "llama-server",
+        "name": "llama-server"
+      },
+      {
+        "url": "http://basalt:9932",
+        "id": "basalt",
+        "name": "Basalt"
+      }
+    ],
+    "reactToModelSelect": true,
+    "autoloadOnMessage": true,
+    "pollingTimeout": 60000,
+    "serverTimeout": 1000
+  },
+  "theme": "dark",
+  "defaultThinkingLevel": "high",
+  "packages": [
+    "npm:pi-llama-cpp",
+    "npm:pi-safeguard",
+    "npm:@benvargas/pi-exa-mcp",
+    "npm:@juicesharp/rpiv-ask-user-question"
+  ],
+  "lastChangelogVersion": "1.12.0",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-safeguard\",\"scope\":\"user\"}": "2.0.1"
+  }
+}

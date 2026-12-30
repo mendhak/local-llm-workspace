@@ -34,28 +34,22 @@ The models are loaded from [configs/models.ini](configs/models.ini), each sectio
 
 # Pi.dev
 
-Pi.dev is an agent harness that runs in the terminal. I want to let it use the llama-server, and operate on any arbitrary directory. It runs in a docker container instead of the host system. 
+Pi.dev is an agent harness that runs in the terminal. I want to let it use the llama-server and basalt servers, and operate on any arbitrary directory. It runs in a docker container instead of the host system. 
 
 I've deliberately chosen this way so that the pi.dev interaction is assistive, and only operates on a single repo at a time. It also has no access to git, so that the act of reviewing code changes is deliberate part of the workflow.
 
-To launch pi from anywhere, I add a function in my `~/.bashrc` that starts the pi.dev docker container from whichever project directory I'm in. It passes the current project directory as the workspace. 
+The pidev service lives in the main [docker-compose.yml](docker-compose.yml) behind `profiles: ["pidev"]`, so `docker compose up` only starts the servers. Pi itself is launched per-project with `docker compose run --rm`, which creates a throwaway container with the current directory mounted as the workspace and removes it on exit.
+
+To launch pi from anywhere, I add a function in my `~/.bashrc`:
 
 ```
 pi () {
     export PIDEV_DIR="/home/mendhak/Projects/local-llm-workspace"
-    export PROJECT_DIR="$(pwd)"
-    docker compose -f "${PIDEV_DIR}/extras/pidev.yml" up -d pidev
-    docker exec -it pidev pi "$@"
-}
-
-# or, without compose, just a throwaway session:
-
-pi() {
-docker run -it --rm --network host -v "${PWD}:/workspace" -w /workspace local/pidev pi
+    PROJECT_DIR="$(pwd)" docker compose -f "${PIDEV_DIR}/docker-compose.yml" run --rm pidev pi "$@"
 }
 ```
 
-I can then just run `pi` in any directory. It will start the container, connect to the llama server, and let me use pi.dev in that directory. You can also pass arguments to pi directly:
+I can then just run `pi` in any directory. It will start a container, connect to both servers, and let me use pi.dev in that directory. You can also pass arguments to pi directly:
 
 * `pi` - starts pi interactively
 * `pi -h` - shows the help message for pi
@@ -65,17 +59,16 @@ To use `?` as an adhoc inline helper, I use this bashrc function
 ```bash
 ? () {
     export PIDEV_DIR="/home/mendhak/Projects/local-llm-workspace"
-    docker compose -f "${PIDEV_DIR}/extras/pidev.yml" up -d pidev
 
-    IS_LOADED=$(docker exec pidev curl -s "http://127.0.0.1:9931/v1/models" | jq -r '.data[] | select(.id=="lightweight_qwen_9b") | .status.value')
+    IS_LOADED=$(curl -s "http://127.0.0.1:9931/v1/models" | jq -r '.data[] | select(.id=="lightweight_qwen_9b") | .status.value')
 
     if [ "$IS_LOADED" != "loaded" ]; then
-        docker exec pidev curl -s -X POST "http://127.0.0.1:9931/models/load" \
+        curl -s -X POST "http://127.0.0.1:9931/models/load" \
           -H "Content-Type: application/json" \
           -d '{"model": "lightweight_qwen_9b"}' > /dev/null
     fi
 
-    docker exec pidev pi --no-session \
+    PROJECT_DIR="$(pwd)" docker compose -f "${PIDEV_DIR}/docker-compose.yml" run --rm pidev pi --no-session \
       --system-prompt "You are an inline, linux terminal based, adhoc question answering assistant. Always keep responses short." \
       --thinking off \
       --model lightweight_qwen_9b \
@@ -90,23 +83,23 @@ I just call it like:
 
 The image is built with these extensions:
 
-* pi-llama-cpp - for connecting to llama-server and automatically picking models
+* pi-llama-cpp - for connecting to the llama.cpp and basalt servers and automatically picking models
 * pi-safeguard - prompts the user before executing some commands
 * pi-exa-mcp - allows web search
 * juicesharp/rpiv-ask-user-question - interactively ask user questions
 
 ## Updating pi.dev
 
-When it's necessary to rebuild pi.dev, use
+When it's necessary to rebuild pi.dev (e.g. a new pi version or extension), use
 
 ```
-docker compose -f extras/pidev.yml build --no-cache
+docker compose build pidev
 ```
 
-It's also a good idea to clear its data directory
+If you do need to wipe away all the pi.dev data:
 
 ```
-docker compose -f extras/pidev.yml down && docker volume rm extras_pidev-data
+docker volume rm local-llm-workspace_pidev-data
 ```
 
 # Other notes
@@ -137,7 +130,7 @@ To allow pasting, the pi.dev image has `xclip` installed, along with these docke
       - DISPLAY=${DISPLAY:-:0}
      volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
-      - ~/.Xauthority:/root/.Xauthority:ro
+      - ~/.Xauthority:/home/ubuntu/.Xauthority:ro
 ```
 
 To paste an image, copy to clipboard, then in pi.dev, just Ctrl+V. It will show a file path like `/tmp/pi-clipboard-xxx.png`. As long as the loaded model has vision capabilities, you can tell it to read the image. 
