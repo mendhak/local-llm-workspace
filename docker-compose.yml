@@ -64,6 +64,7 @@ services:
       - ~/.Xauthority:/home/ubuntu/.Xauthority:ro
       - ${PROJECT_DIR:-$PWD}:/workspace
       - ${PWD}/configs/pidev_settings.json:/home/ubuntu/.pi/agent/settings.json
+      - ${PWD}/configs/basalt_pi.json:/home/ubuntu/.pi/agent/basalt.json:ro
       - pidev-data:/home/ubuntu/.pi
     working_dir: /workspace
 

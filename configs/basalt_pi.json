@@ -1,0 +1,8 @@
+{
+  "servers": [
+    {
+      "name": "basalt",
+      "baseUrl": "http://basalt:9932"
+    }
+  ]
+}

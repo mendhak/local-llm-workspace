@@ -1,16 +1,13 @@
 {
   "tuiMode": "regular",
+  "defaultProvider": "basalt",
+  "defaultModel": "qwen4",
   "llamaSettings": {
     "servers": [
       {
         "url": "http://llama-server:9931",
         "id": "llama-server",
         "name": "llama-server"
-      },
-      {
-        "url": "http://basalt:9932",
-        "id": "basalt",
-        "name": "Basalt"
       }
     ],
     "reactToModelSelect": true,
@@ -22,12 +19,14 @@
   "defaultThinkingLevel": "high",
   "packages": [
     "npm:pi-llama-cpp",
+    "npm:pi-basalt",
     "npm:pi-safeguard",
     "npm:@benvargas/pi-exa-mcp",
     "npm:@juicesharp/rpiv-ask-user-question"
   ],
   "lastChangelogVersion": "1.12.0",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-safeguard\",\"scope\":\"user\"}": "2.0.1"
+    "{\"source\":\"npm:pi-safeguard\",\"scope\":\"user\"}": "2.0.1",
+    "{\"source\":\"npm:pi-basalt\",\"scope\":\"user\"}": "0.6.1"
   }
 }

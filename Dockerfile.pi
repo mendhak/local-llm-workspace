@@ -10,6 +10,7 @@ RUN npm config set prefix '~/.local/' \
     && pi install npm:pi-safeguard \
     && pi install npm:@benvargas/pi-exa-mcp \
     && pi install npm:pi-llama-cpp \
+    && pi install npm:pi-basalt \
     && pi install npm:@juicesharp/rpiv-ask-user-question
 
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh
