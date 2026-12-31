@@ -27,6 +27,6 @@
   "lastChangelogVersion": "1.12.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-safeguard\",\"scope\":\"user\"}": "2.0.1",
-    "{\"source\":\"npm:pi-basalt\",\"scope\":\"user\"}": "0.6.1"
+    "{\"source\":\"npm:pi-basalt\",\"scope\":\"user\"}": "0.7.0"
   }
 }
