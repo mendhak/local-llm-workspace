@@ -1,0 +1,56 @@
+{
+  "version": 2,
+  "models": [
+    // Qwen4-35B-A3B NVFP4 - https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt
+    // uv tool run --from huggingface-hub hf download jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --local-dir /mnt/Extra/Models
+    {
+      "alias": "qwen4",
+      "model": "/models/Qwen4-35B-A3B-NVFP4.basalt",
+      "gpu": 0,
+      "kv": "int8",               
+      "max-context": 131072,      
+      "vision": "dynamic",        
+      "reasoning-effort": "high", 
+      "temperature": 1.0,
+      "top-p": 0.95,
+      "top-k": 20,
+      "min-p": 0.0,
+      "presence-penalty": 0.0,
+      "repetition-penalty": 1.0
+    },
+    // Gemma-4-26B-A4B NVFP4-F8 - https://huggingface.co/jesdga/Gemma-4-Basalt
+    // uv tool run --from huggingface-hub hf download jesdga/Gemma-4-Basalt Gemma-4-26B-A4B-it-NVFP4-F8.basalt --local-dir /mnt/Extra/Models
+    {
+      "alias": "gemma4",
+      "model": "/models/Gemma-4-26B-A4B-it-NVFP4-F8.basalt",
+      "gpu": 0,
+      "kv": "fp8",
+      "max-context": 65536,       
+      "vision": "dynamic",        
+      "temperature": 1.0,
+      "top-p": 0.95,
+      "top-k": 64,
+      "repetition-penalty": 1.0
+    },
+    // Muse Glimmer 1.5 30B STQ 3.00bpw - https://huggingface.co/florian862-art/Muse-Glimmer-1.5-30B-STQ-Basalt
+    // uv tool run --from huggingface-hub hf download florian862-art/Muse-Glimmer-1.5-30B-STQ-Basalt Muse-Glimmer-1.5-30B-STQ-3.00bpw-Attn3.50.basalt --local-dir /mnt/Extra/Models
+    {
+      "alias": "glimmer",
+      "model": "/models/Muse-Glimmer-1.5-30B-STQ-3.00bpw-Attn3.50.basalt",
+      "gpu": 0,
+      "kv": "int8",
+      "max-context": 131072,
+      "spec": 16,
+      "vision": "dynamic",
+      "vram-reserve-mib": 300
+    }
+  ],
+  "engine": {
+    "idle-sleep": 300             
+  },
+  "server": {
+    "port": 9932,
+    "lazy": true,  // Loads the model only after message is sent.
+    "allowed-host": "*"
+  }
+}

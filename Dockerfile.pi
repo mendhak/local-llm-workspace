@@ -1,0 +1,18 @@
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y curl jq zip p7zip unzip file lsof yq ripgrep fd-find
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash
+RUN apt-get install -y nodejs xclip
+
+USER ubuntu
+ENV PATH="/home/ubuntu/.local/bin:$PATH" 
+RUN npm config set prefix '~/.local/' \
+    && npm install -g @earendil-works/pi-coding-agent \
+    && pi install npm:pi-safeguard \
+    && pi install npm:@benvargas/pi-exa-mcp \
+    && pi install npm:pi-llama-cpp \
+    && pi install npm:pi-basalt \
+    && pi install npm:@juicesharp/rpiv-ask-user-question
+
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+
+CMD ["/bin/bash"]
