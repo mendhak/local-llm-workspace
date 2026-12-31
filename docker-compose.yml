@@ -30,7 +30,7 @@ services:
       --allow-unauthenticated-tools 
 
   basalt:
-    image: local/basalt:latest
+    image: ghcr.io/mendhak/basalt:v0.12.0
     container_name: basalt
     ports:
       - "9932:9932"
