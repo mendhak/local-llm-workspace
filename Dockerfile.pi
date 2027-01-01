@@ -11,6 +11,22 @@ RUN apt-get update \
     && ln -s "$(command -v fdfind)" /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
 
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jdk-headless \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /opt/android-sdk \
+    && curl -fsSL -o /usr/local/bin/android \
+        https://dl.google.com/android/cli/latest/linux_x86_64/android \
+    && chmod +x /usr/local/bin/android \
+    && android --sdk=/opt/android-sdk sdk install platforms/android-35 build-tools/36.0.0 \
+    && chown -R ubuntu:ubuntu /opt/android-sdk \
+    && rm -rf /root/.android
+
+ENV JAVA_HOME="/usr/lib/jvm/java-17-openjdk-amd64" \
+    ANDROID_HOME="/opt/android-sdk" \
+    ANDROID_SDK_ROOT="/opt/android-sdk"
+
 USER ubuntu
 ENV PATH="/home/ubuntu/.local/bin:$PATH" 
 RUN npm config set prefix '~/.local/' \
